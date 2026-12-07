@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="ta-Latn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>En Uyir Forever ❤️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Floating Petals & Hearts Canvas -->
+  <canvas id="bgCanvas"></canvas>
+  <!-- Looping Background Music -->
+  <audio id="bgMusic" src="bgm.mp3" loop preload="auto"></audio>
+
+  <!-- ==========================================
+       TEDDY PASSWORD GATE OVERLAY
+  =========================================== -->
+  <section id="lockScreen" class="lock-screen">
+    <div class="lock-card">
+      <!-- Animated Expressive SVG Teddy -->
+      <div id="teddyContainer" class="teddy-wrapper state-neutral">
+        <svg viewBox="0 0 200 190" class="teddy-svg" aria-label="Interactive Teddy Bear">
+          <!-- Steam Puffs (Visible when angry) -->
+          <g class="teddy-steam">
+            <circle cx="28" cy="52" r="8" />
+            <circle cx="18" cy="38" r="6" />
+            <circle cx="172" cy="52" r="8" />
+            <circle cx="182" cy="38" r="6" />
+          </g>
+
+          <!-- Floating Hearts (Visible when happy) -->
+          <g class="teddy-hearts">
+            <text x="20" y="45" font-size="22">♥</text>
+            <text x="162" y="45" font-size="22">♥</text>
+          </g>
+
+          <!-- Ears -->
+          <circle cx="52" cy="48" r="24" fill="#b57445" />
+          <circle cx="52" cy="48" r="13" fill="#e6b08a" />
+          <circle cx="148" cy="48" r="24" fill="#b57445" />
+          <circle cx="148" cy="48" r="13" fill="#e6b08a" />
+
+          <!-- Head -->
+          <ellipse id="teddyHead" cx="100" cy="96" rx="64" ry="56" fill="#c68656" />
+
+          <!-- Cheeks -->
+          <ellipse class="teddy-cheek" cx="62" cy="108" rx="12" ry="8" fill="#f2849e" opacity="0.55" />
+          <ellipse class="teddy-cheek" cx="138" cy="108" rx="12" ry="8" fill="#f2849e" opacity="0.55" />
+
+          <!-- Snout -->
+          <ellipse cx="100" cy="112" rx="26" ry="20" fill="#f5d5b8" />
+
+          <!-- Nose -->
+          <ellipse cx="100" cy="103" rx="9" ry="6" fill="#3b2316" />
+
+          <!-- Eyes -->
+          <g class="teddy-eyes">
+            <circle cx="75" cy="86" r="6.5" fill="#2d1e24" />
+            <circle cx="77" cy="84" r="2" fill="#ffffff" />
+            <circle cx="125" cy="86" r="6.5" fill="#2d1e24" />
+            <circle cx="127" cy="84" r="2" fill="#ffffff" />
+          </g>
+
+          <!-- Eyebrows -->
+          <line id="browLeft" x1="63" y1="74" x2="85" y2="74" stroke="#3b2316" stroke-width="4" stroke-linecap="round" />
+          <line id="browRight" x1="115" y1="74" x2="137" y2="74" stroke="#3b2316" stroke-width="4" stroke-linecap="round" />
+
+          <!-- Mouth -->
+          <path id="teddyMouth" d="M 88 120 Q 100 128 112 120" fill="none" stroke="#3b2316" stroke-width="3.5" stroke-linecap="round" />
+
+          <!-- Paws -->
+          <ellipse cx="58" cy="158" rx="20" ry="15" fill="#b57445" />
+          <ellipse cx="142" cy="158" rx="20" ry="15" fill="#b57445" />
+        </svg>
+      </div>
+
+      <p id="teddySpeech" class="teddy-speech">
+        Namma special 6-digit secret code podunga!
+      </p>
+
+      <!-- 6-Digit Password Dots -->
+      <div class="pin-dots" id="pinDots" aria-label="Entered digits">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+
+      <!-- Hint Message Area -->
+      <p id="hintBox" class="hint-box" aria-live="polite"></p>
+
+      <!-- Number Keypad -->
+      <div class="keypad">
+        <button type="button" class="key-btn" data-num="1">1</button>
+        <button type="button" class="key-btn" data-num="2">2</button>
+        <button type="button" class="key-btn" data-num="3">3</button>
+        <button type="button" class="key-btn" data-num="4">4</button>
+        <button type="button" class="key-btn" data-num="5">5</button>
+        <button type="button" class="key-btn" data-num="6">6</button>
+        <button type="button" class="key-btn" data-num="7">7</button>
+        <button type="button" class="key-btn" data-num="8">8</button>
+        <button type="button" class="key-btn" data-num="9">9</button>
+        <div class="key-spacer"></div>
+        <button type="button" class="key-btn" data-num="0">0</button>
+        <button type="button" class="key-btn key-del" id="delBtn" aria-label="Backspace">⌫</button>
+      </div>
+
+      <!-- Hint & Reset Buttons Below Keypad -->
+      <div class="lock-actions">
+        <button type="button" id="hintBtn" class="action-pill hint-pill">💡 Hint</button>
+        <button type="button" id="resetBtn" class="action-pill reset-pill">🔄 Reset</button>
+      </div>
+    </div>
+
+    <!-- Secret Code Word Modal for Reset & New Password -->
+    <div id="resetModal" class="mini-modal" aria-hidden="true">
+      <div class="mini-modal-card">
+        <h3>Secret Code Word</h3>
+
+        <!-- Step 1: Verify Code Word ("love") -->
+        <div id="codeStep">
+          <p>Password reset panna magic code word type pannunga:</p>
+          <input type="text" id="codeWordInput" placeholder="Code word type pannunga..." autocomplete="off" />
+          <p id="resetError" class="error-text"></p>
+          <div class="mini-modal-btns">
+            <button type="button" id="cancelResetBtn" class="action-pill">Vendaam</button>
+            <button type="button" id="verifyCodeBtn" class="cta-btn small-cta">Verify</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Enter New 6-Digit Password -->
+        <div id="newPassStep" class="hidden-step">
+          <p>Code seri! Pudhu 6-digit password podunga:</p>
+          <input
+            type="text"
+            id="newPinInput"
+            maxlength="6"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            placeholder="e.g., 230826"
+            autocomplete="off"
+          />
+          <p id="newPinError" class="error-text"></p>
+          <div class="mini-modal-btns">
+            <button type="button" id="cancelNewPinBtn" class="action-pill">Vendaam</button>
+            <button type="button" id="saveNewPinBtn" class="cta-btn small-cta">Set Panna</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transition Screen -->
+    <div id="journeyOverlay" class="journey-overlay">
+      <div class="journey-content">
+        <div class="journey-heart">♥</div>
+        <h2>Unna oru azhagana idathukku kootitu poren...</h2>
+        <p>Anga ovvoru nimishamum namma kaadhal dhaan</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       MAIN LOVE WEBSITE (UNLOCKED AFTER PASSWORD)
+  =========================================== -->
+  <div id="mainSite" class="main-site locked">
+    <!-- Floating Navigation -->
+    <nav class="top-bar">
+      <span class="brand-heart">♥ Forever &amp; Always</span>
+      <div class="nav-actions">
+        <button id="musicToggleBtn" class="music-btn" aria-label="Toggle Romantic Music" title="Play / Pause Music">
+          <span class="vinyl-disc" id="vinylDisc">🎵</span>
+          <span class="music-label" id="musicLabel">Play</span>
+        </button>
+        <button id="openCustomBtn" class="pill-btn" aria-label="Personalize Website">
+          ✨ Edit Panna
+        </button>
+      </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <header class="hero">
+      <div class="hero-content reveal">
+        <p class="subtitle">Unakkaga Mattum Urvaakkina Oru Chinna Ulagam</p>
+        <h1 class="hero-title">
+          En Purushanukku, <span id="displayHusband">En Uyire</span>
+        </h1>
+        <p class="hero-desc">
+          Un kooda irukkura ovvoru naalum en favourite chapter. Nee enakku evlo mukkiyam, unna naan evlo love panren nu solla dhaan indha chinna surprise.
+        </p>
+
+        <!-- TWO TEDDY BEARS PASSING & LIFTING A HEART -->
+        <div class="love-teddies-scene" id="loveTeddiesScene" aria-label="Two cute teddy bears sharing a heart">
+          <svg viewBox="0 0 280 140" class="love-teddies-svg">
+            <g class="mini-hearts">
+              <text x="52" y="34" font-size="14" fill="#e0315a">♥</text>
+              <text x="214" y="30" font-size="16" fill="#c94a6a">♥</text>
+              <text x="134" y="22" font-size="15" fill="#d4a373">♥</text>
+            </g>
+
+            <g class="teddy-left" transform="translate(76, 86)">
+              <circle cx="-17" cy="-18" r="8.5" fill="#b57445" />
+              <circle cx="17" cy="-18" r="8.5" fill="#b57445" />
+              <circle cx="-17" cy="-18" r="4.5" fill="#e6b08a" />
+              <circle cx="17" cy="-18" r="4.5" fill="#e6b08a" />
+              <ellipse cx="0" cy="18" rx="20" ry="21" fill="#c68656" />
+              <ellipse cx="0" cy="19" rx="11" ry="13" fill="#f5d5b8" />
+              <ellipse cx="-11" cy="38" rx="8" ry="5.5" fill="#b57445" />
+              <ellipse cx="11" cy="38" rx="8" ry="5.5" fill="#b57445" />
+              <circle cx="0" cy="-5" r="21" fill="#c68656" />
+              <ellipse cx="0" cy="1" rx="9" ry="6.5" fill="#f5d5b8" />
+              <circle cx="0" cy="-2" r="2.6" fill="#3b2316" />
+              <circle cx="-7.5" cy="-8" r="2.4" fill="#2d1e24" />
+              <circle cx="7.5" cy="-8" r="2.4" fill="#2d1e24" />
+              <circle cx="-12" cy="-2" r="3.5" fill="#f2849e" opacity="0.65" />
+              <circle cx="12" cy="-2" r="3.5" fill="#f2849e" opacity="0.65" />
+              <path d="M -4.5 4 Q 0 8.5 4.5 4" fill="none" stroke="#3b2316" stroke-width="2" stroke-linecap="round" />
+              <ellipse class="arm-left" cx="20" cy="12" rx="9" ry="5.5" transform="rotate(-18 20 12)" fill="#b57445" />
+            </g>
+
+            <g class="shared-heart-group" id="sharedHeart" transform="translate(140, 86)">
+              <path
+                d="M 0 18 C -22 3 -26 -16 -12 -22 C -4 -25 0 -19 0 -15 C 0 -19 4 -25 12 -22 C 26 -16 22 3 0 18 Z"
+                fill="#e0315a"
+              />
+              <circle cx="-7" cy="-12" r="3" fill="#ff9ebb" opacity="0.7" />
+            </g>
+
+            <g class="teddy-right" transform="translate(204, 86)">
+              <circle cx="-17" cy="-18" r="8.5" fill="#be7c4d" />
+              <circle cx="17" cy="-18" r="8.5" fill="#be7c4d" />
+              <circle cx="-17" cy="-18" r="4.5" fill="#ecc09d" />
+              <circle cx="17" cy="-18" r="4.5" fill="#ecc09d" />
+              <ellipse cx="0" cy="18" rx="20" ry="21" fill="#d19264" />
+              <ellipse cx="0" cy="19" rx="11" ry="13" fill="#f5d5b8" />
+              <ellipse cx="-11" cy="38" rx="8" ry="5.5" fill="#be7c4d" />
+              <ellipse cx="11" cy="38" rx="8" ry="5.5" fill="#be7c4d" />
+              <circle cx="0" cy="-5" r="21" fill="#d19264" />
+              <ellipse cx="0" cy="1" rx="9" ry="6.5" fill="#f5d5b8" />
+              <circle cx="0" cy="-2" r="2.6" fill="#3b2316" />
+              <circle cx="-7.5" cy="-8" r="2.4" fill="#2d1e24" />
+              <circle cx="7.5" cy="-8" r="2.4" fill="#2d1e24" />
+              <circle cx="-12" cy="-2" r="3.5" fill="#f2849e" opacity="0.65" />
+              <circle cx="12" cy="-2" r="3.5" fill="#f2849e" opacity="0.65" />
+              <path d="M -4.5 4 Q 0 8.5 4.5 4" fill="none" stroke="#3b2316" stroke-width="2" stroke-linecap="round" />
+              <ellipse class="arm-right" cx="-20" cy="12" rx="9" ry="5.5" transform="rotate(18 -20 12)" fill="#be7c4d" />
+            </g>
+          </svg>
+        </div>
+
+        <button type="button" id="pullUpBtn" class="cta-btn">Keezha Vaanga ↑</button>
+      </div>
+    </header>
+
+    <!-- LIVE RELATIONSHIP COUNTER -->
+    <section class="section counter-section reveal">
+      <h2 class="section-heading">Un Kooda Irukkura Ovvoru Second-um</h2>
+      <p class="section-sub">Namma payanam start aanadhu <span id="displayDateText">August 23, 2026</span></p>
+      <div class="counter-grid">
+        <div class="counter-box">
+          <span id="days">0</span>
+          <label>Naatkal</label>
+        </div>
+        <div class="counter-box">
+          <span id="hours">00</span>
+          <label>Mani Neram</label>
+        </div>
+        <div class="counter-box">
+          <span id="minutes">00</span>
+          <label>Nimisham</label>
+        </div>
+        <div class="counter-box">
+          <span id="seconds">00</span>
+          <label>Second</label>
+        </div>
+      </div>
+      <blockquote class="kavidhai-banner">
+        23.08.2026 - என் வாழ்க்கையின் மிக அழகான தொடக்கம்! ❤️<br />
+        என் உயிரின் பாதிக்கு... என்றும் உன் அன்பில் நான்! 🥺✨
+      </blockquote>
+    </section>
+
+    <!-- INTERACTIVE WAX-SEALED LOVE LETTER -->
+    <section id="letter-section" class="section letter-section reveal">
+      <h2 class="section-heading">En Manasula Irundhu Oru Letter</h2>
+      <div class="envelope-wrapper">
+        <div class="envelope-front" id="envelopeFront">
+          <div class="envelope-flap"></div>
+          <button class="wax-seal" id="waxSealBtn" aria-label="Break Wax Seal">
+            <span>♥</span>
+          </button>
+          <p class="tap-hint">Seal mela tap panni open pannunga</p>
+        </div>
+
+        <article class="letter-paper" id="letterPaper">
+          <p class="letter-greeting">En Anbu <span id="letterHusband">Uyire</span>,</p>
+          <div id="letterBody" class="letter-body tamil-kavidhai-text">
+            <p>
+              வெளியில ரொம்ப அமைதியா, சீரியஸா இருக்கிற மாதிரி நடிக்கிறீங்க...<br />
+              ஆனா என் மேல நீங்க வச்சிருக்கிற அந்தக் காதல் எனக்கு மட்டும்தான் தெரியும்! 😉❤️
+            </p>
+            <p>
+              ஆனா ஒன்னு... நீங்க எவ்வளவுதான் பிஸியா இருந்தாலும்,<br />
+              என் ஒரு பார்வையில உங்க மொத்த கவனத்தையும் என் பக்கம் திருப்புற மேஜிக் என்கிட்ட மட்டும்தான் இருக்கு! 😎✨
+            </p>
+            <p>
+              நான் சும்மா கோபமா முகத்தைத் திருப்பிக்கிட்டா போதும்,<br />
+              பின்னாடியே வந்து என்னைக் கொஞ்சி, சமாதானப்படுத்துறதுல நீங்க பெரிய கில்லாடிதான்! 🙈❤️<br />
+              "உன்னைக் கட்டிக்கிட்டு நான் படுற பாடு இருக்கே..."னு நீங்க செல்லமா அலுத்துக்கும்போது,<br />
+              உங்களை இன்னும் வம்பிழுக்கணும்னு தோணுது! 😜
+            </p>
+            <p>
+              நீங்க வெளியில எவ்வளவுதான் கெத்தா சுத்தினாலும்,<br />
+              வீட்டுக்குள்ள வந்தா என் வழிக்கு வந்துதான் ஆகணும்! 😎<br />
+              சீக்கிரம் வீட்டுக்கு வாங்க... உங்களைத் தொல்லை பண்ணவும்,<br />
+              உங்ககிட்ட செல்லமா சண்டை போடவும், உங்க தோள்ல சாஞ்சு கதை பேசவும் நான் வெயிட் பண்றேன்! ❤️✨
+            </p>
+          </div>
+          <p class="letter-signoff">
+            என்றும் உங்களைத் தொல்லை செய்யும்,<br />
+            <span class="signature tamil-sign" id="displayWife">உங்க செல்ல ராட்சசி! 😜❤️</span>
+          </p>
+          <button class="text-link-btn" id="closeLetterBtn">Letter Madichu Vaikka</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- OUR LOVE STORY TIMELINE -->
+    <section class="section timeline-section">
+      <h2 class="section-heading reveal">Namma Favourite Chapters</h2>
+      <div class="timeline">
+        <div class="timeline-item reveal">
+          <div class="timeline-dot"></div>
+          <div class="timeline-card">
+            <span class="timeline-tag">Chapter 01</span>
+            <h3>Ellame Maarina Naal</h3>
+            <p>Modhal murai pesum bodhe, nee enakku romba special-nu manasula thonuchu.</p>
+          </div>
+        </div>
+
+        <div class="timeline-item reveal">
+          <div class="timeline-dot"></div>
+          <div class="timeline-card">
+            <span class="timeline-tag">Chapter 02</span>
+            <h3>"I Do" Sonna Naal — 23.08.26</h3>
+            <p>Un pakkathula ninnu forever-ah promise panna naal dhaan en life-oda happiest moment.</p>
+          </div>
+        </div>
+
+        <div class="timeline-item reveal">
+          <div class="timeline-dot"></div>
+          <div class="timeline-card">
+            <span class="timeline-tag">Chapter 03</span>
+            <h3>Namma Forever Payanam</h3>
+            <p>Kaalai sirippu, chinna sandai, night pesura kadhaigal—ellathulayum un mela thirumba kaadhal varudhu.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3D FLIP CARDS: REASONS I LOVE YOU -->
+    <section class="section cards-section">
+      <h2 class="section-heading reveal">Unna Pidikka Kaaranangal</h2>
+      <p class="section-sub reveal">Ovvoru card-ayum tap panni ulla irukkura note paaru</p>
+
+      <div class="cards-grid">
+        <div class="flip-card reveal" tabindex="0">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <span class="card-num">01</span>
+              <h3>Un Kindness</h3>
+              <span class="flip-icon">↻</span>
+            </div>
+            <div class="flip-card-back">
+              <p>Enna mattum illa, suthi irukkuravangalayum nee paathukura anbu enakku daily inspiration.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card reveal" tabindex="0">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <span class="card-num">02</span>
+              <h3>Un Sirippu</h3>
+              <span class="flip-icon">↻</span>
+            </div>
+            <div class="flip-card-back">
+              <p>Evlo tired-ah irundhaalum, un oru sirippu podhum—ellam nimishathula sari aagidum.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card reveal" tabindex="0">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <span class="card-num">03</span>
+              <h3>En Veedu Nee Dhaan</h3>
+              <span class="flip-icon">↻</span>
+            </div>
+            <div class="flip-card-back">
+              <p>Veedu oru idam illa—un kai pudichu irukkura ovvoru idamum dhaan enakku veedu.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <blockquote class="kavidhai-banner reveal">
+        என் சிரிப்புக்குப் பின்னால் இருக்கும் சின்னச் சின்னக் கண்ணீரைக் கூட,<br />
+        நான் சொல்லாமலே கண்டுபிடித்துவிடும் ஒரே ஜீவன் நீ மட்டும்தான்! 🥺❤️
+      </blockquote>
+    </section>
+
+    <!-- INTERACTIVE LOVE COUPONS -->
+    <section id="coupons-section" class="section coupons-section reveal">
+      <h2 class="section-heading">Unakkaga Love Coupons</h2>
+      <p class="section-sub">Eppo venalum indha coupon-a tap panni redeem pannikalaam</p>
+      <div class="coupons-grid" id="couponsGrid"></div>
+    </section>
+
+    <!-- THEATER RIBBON CUT & VIDEO SECTION (video.mp4 + bgm4.mp3) -->
+    <section id="theater-video-section" class="section theater-video-section reveal">
+      <h2 class="section-heading">Namma Special Theater Moment</h2>
+      <p class="section-sub">
+  23.08.26—rendu manasum onna serndhu, namma aayul muzhuvathum marakka mudiyadha antha special moment vandha naal. Ribbon-a cut panni namma kaadhal kadhaiyai thirumba rasippoma? ♥
+</p>
+
+      <div class="theater-stage" id="theaterStage">
+        <!-- Video Screen -->
+        <div class="theater-screen-wrap">
+          <video
+            id="theaterVideo"
+            class="theater-video"
+            src="video.mp4"
+            playsinline
+            controls
+            preload="metadata"
+          ></video>
+        </div>
+
+        <!-- Left & Right Theater Curtains -->
+        <div class="theater-curtain curtain-left" id="curtainLeft" aria-hidden="true"></div>
+        <div class="theater-curtain curtain-right" id="curtainRight" aria-hidden="true"></div>
+
+        <!-- Ribbon & Cut Button Overlay -->
+        <div class="theater-ribbon-overlay" id="theaterRibbonOverlay">
+          <div class="theater-ribbon-band">
+            <span class="theater-ribbon-bow">🎀</span>
+          </div>
+          <button type="button" id="cutRibbonBtn" class="cta-btn small-cta theater-cut-btn">
+            ✂ Cut Ribbon &amp; Open Screen
+          </button>
+        </div>
+      </div>
+
+      <div class="theater-actions" id="theaterActions" style="display: none;">
+        <button type="button" id="closeCurtainBtn" class="pill-btn">
+          ↻ Close Curtain &amp; Reset Ribbon
+        </button>
+      </div>
+    </section>
+
+    <!-- "OPEN WHEN..." MINI ENVELOPES -->
+    <section id="open-when-section" class="section open-when-section reveal">
+      <h2 class="section-heading">Open When...</h2>
+      <p class="section-sub">Indha maari time-la mattum thirandhu paaru, thangam</p>
+      <div class="envelopes-row" id="envelopesRow"></div>
+    </section>
+
+    <!-- 10-CHECKPOINT HILLS CURVE ROAD WITH 2 TEDDIES ON A BIKE -->
+    <section id="journey-path-section" class="section journey-path-section reveal">
+      <h2 class="section-heading">Namma 10-Checkpoint Payanam</h2>
+      <p class="section-sub">
+        Hills curve road-la rendu teddies bike-la travel pannuvanga—ovvoru checkpoint-layum oru pudhu animation!
+      </p>
+
+      <div class="checkpoint-controls">
+        <button type="button" id="playJourneyBtn" class="cta-btn small-cta">▶ Play Payanam</button>
+        <button type="button" id="stepJourneyBtn" class="pill-btn">Adutha Point →</button>
+      </div>
+
+      <div class="hills-stage" id="hillsStage">
+        <svg id="hillsSvg" class="hills-svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="hillBackGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f9d8dc" stop-opacity="0.7" />
+              <stop offset="100%" stop-color="#fdecef" stop-opacity="0.2" />
+            </linearGradient>
+            <linearGradient id="hillFrontGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f5c6ce" stop-opacity="0.55" />
+              <stop offset="100%" stop-color="#fff6f7" stop-opacity="0.1" />
+            </linearGradient>
+          </defs>
+          <g id="hillsBackdrop"></g>
+          <path id="hillsRoadShoulder" class="hills-road-shoulder" fill="none" />
+          <path id="hillsRoadAsphalt" class="hills-road-asphalt" fill="none" />
+          <path id="hillsRoadCenterLine" class="hills-road-center-line" fill="none" />
+          <path id="hillsRoadProgress" class="hills-road-progress" fill="none" />
+        </svg>
+
+        <!-- Two Teddies Riding Together on a Bike -->
+        <div id="bikeTeddies" class="bike-teddies" aria-hidden="true">
+          <svg viewBox="0 0 130 92" class="bike-teddies-svg">
+            <ellipse cx="64" cy="84" rx="42" ry="5.5" fill="rgba(45, 30, 36, 0.2)" />
+
+            <!-- Rear Teddy (Sitting behind, hugging rider) -->
+            <g transform="translate(38, 34)">
+              <circle cx="-11" cy="-13" r="6.5" fill="#be7c4d" />
+              <circle cx="8" cy="-13" r="6.5" fill="#be7c4d" />
+              <circle cx="-11" cy="-13" r="3.2" fill="#ecc09d" />
+              <circle cx="8" cy="-13" r="3.2" fill="#ecc09d" />
+              <circle cx="-1.5" cy="-3" r="14" fill="#d19264" />
+              <circle cx="-6" cy="-5" r="1.9" fill="#2d1e24" />
+              <circle cx="4" cy="-5" r="1.9" fill="#2d1e24" />
+              <circle cx="-1" cy="-1" r="2.1" fill="#3b2316" />
+              <circle cx="-8" cy="-1" r="2.6" fill="#f2849e" opacity="0.65" />
+              <path d="M -4 3 Q -1 5.5 2 3" fill="none" stroke="#3b2316" stroke-width="1.7" stroke-linecap="round" />
+              <ellipse cx="-1" cy="15" rx="12" ry="11" fill="#d19264" />
+              <path d="M 8 13 Q 17 11 23 14" fill="none" stroke="#be7c4d" stroke-width="5" stroke-linecap="round" />
+            </g>
+
+            <!-- Front Teddy (Riding & holding handlebar) -->
+            <g transform="translate(68, 30)">
+              <circle cx="-9" cy="-13" r="6.5" fill="#b57445" />
+              <circle cx="10" cy="-13" r="6.5" fill="#b57445" />
+              <circle cx="-9" cy="-13" r="3.2" fill="#e6b08a" />
+              <circle cx="10" cy="-13" r="3.2" fill="#e6b08a" />
+              <circle cx="1" cy="-3" r="14.5" fill="#c68656" />
+              <path class="scarf-tail" d="M 11 7 Q 23 5 30 11" fill="none" stroke="#e0315a" stroke-width="3.8" stroke-linecap="round" />
+              <circle cx="-3.5" cy="-5" r="1.9" fill="#2d1e24" />
+              <circle cx="6.5" cy="-5" r="1.9" fill="#2d1e24" />
+              <circle cx="1.5" cy="-1" r="2.1" fill="#3b2316" />
+              <circle cx="8.5" cy="-1" r="2.6" fill="#f2849e" opacity="0.65" />
+              <path d="M -1.5 3 Q 1.5 5.5 4.5 3" fill="none" stroke="#3b2316" stroke-width="1.7" stroke-linecap="round" />
+              <ellipse cx="1.5" cy="16" rx="12.5" ry="11.5" fill="#c68656" />
+              <path d="M 9 14 L 20 17" fill="none" stroke="#b57445" stroke-width="5" stroke-linecap="round" />
+            </g>
+
+            <!-- Bike Frame & Seat -->
+            <path d="M 30 66 L 54 50 L 80 50 L 96 66" fill="none" stroke="#8e2443" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M 52 50 L 66 66" fill="none" stroke="#c94a6a" stroke-width="3.2" stroke-linecap="round" />
+            <ellipse cx="42" cy="47" rx="11" ry="3.8" fill="#3b2316" />
+            <path d="M 80 50 L 84 39 L 91 39" fill="none" stroke="#3b2316" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M 65 59 C 60.5 55.5 59.5 51 63 50 C 64.5 49.5 65 51 65 52 C 65 51 65.5 49.5 67 50 C 70.5 51 69.5 55.5 65 59 Z" fill="#ff4d79" />
+
+            <!-- Back Wheel (anchored at 30, 66) -->
+            <g transform="translate(30, 66)">
+              <g class="wheel-spin">
+                <circle cx="0" cy="0" r="13.5" fill="none" stroke="#2d1e24" stroke-width="3.8" />
+                <line x1="-10.5" y1="0" x2="10.5" y2="0" stroke="#6e555e" stroke-width="1.5" />
+                <line x1="0" y1="-10.5" x2="0" y2="10.5" stroke="#6e555e" stroke-width="1.5" />
+              </g>
+              <circle cx="0" cy="0" r="3" fill="#c94a6a" />
+            </g>
+
+            <!-- Front Wheel (anchored at 96, 66) -->
+            <g transform="translate(96, 66)">
+              <g class="wheel-spin">
+                <circle cx="0" cy="0" r="13.5" fill="none" stroke="#2d1e24" stroke-width="3.8" />
+                <line x1="-10.5" y1="0" x2="10.5" y2="0" stroke="#6e555e" stroke-width="1.5" />
+                <line x1="0" y1="-10.5" x2="0" y2="10.5" stroke="#6e555e" stroke-width="1.5" />
+              </g>
+              <circle cx="0" cy="0" r="3" fill="#c94a6a" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="hills-checkpoints" id="checkpointTrack"></div>
+      </div>
+    </section>
+
+    <!-- POLAROID MEMORY GALLERY -->
+    <section id="polaroid-section" class="section polaroid-section reveal">
+      <h2 class="section-heading">Namma Polaroid Memories</h2>
+      <p class="section-sub">Marakka mudiyadha azhagu ninaivugal</p>
+      <div class="section-toolbar">
+        <button type="button" id="openPolaroidModalBtn" class="pill-btn">📷 + Pudhu Photo</button>
+      </div>
+      <div class="polaroid-grid" id="polaroidGrid"></div>
+    </section>
+
+    <!-- SURPRISE GIFT BOX BLAST (IMG1 TO IMG7 + HEARTS & BUTTERFLIES) -->
+    <section id="surprise-box-section" class="section surprise-box-section reveal">
+      <h2 class="section-heading">Unakkaga Oru Chinna Gift Box</h2>
+      <p class="section-sub">
+        Box mela tap panni open pannu—namma memories, hearts &amp; butterflies parakkum!
+      </p>
+
+      <div class="surprise-stage" id="surpriseStage">
+        <div class="surprise-blast-layer" id="surpriseBlastLayer" aria-hidden="true"></div>
+
+        <button type="button" class="gift-box-btn" id="openGiftBoxBtn" aria-label="Open Surprise Gift Box">
+          <div class="gift-lid">
+            <span class="gift-bow">🎀</span>
+          </div>
+          <div class="gift-base">
+            <span class="gift-ribbon-v"></span>
+            <span class="gift-heart-emblem">♥</span>
+          </div>
+        </button>
+
+        <div class="gift-controls-below">
+          <p class="gift-caption-hint" id="giftBoxHint">Gift box-a tap panni open pannunga ♥</p>
+          <button type="button" id="replayGiftBoxBtn" class="pill-btn" style="display: none;">
+            ↻ Thirumba Blast Panna
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- EDITABLE FUTURE BUCKET LIST & PROMISES -->
+    <section id="bucket-section" class="section bucket-section reveal">
+      <h2 class="section-heading">Future Bucket List &amp; Promises</h2>
+      <p class="section-sub">Namma serndhu poganum-nu aasa padura idangal &amp; naan unakkaga kudukkura promises</p>
+
+      <form id="bucketForm" class="bucket-add-form">
+        <select id="bucketType" aria-label="Category">
+          <option value="Bucket List">🌍 Bucket List</option>
+          <option value="Promise">💍 Promise</option>
+        </select>
+        <input type="text" id="bucketInput" placeholder="Oru dream place, aasai illa promise add pannunga..." required />
+        <button type="submit" class="cta-btn small-cta">+ Add</button>
+      </form>
+
+      <div class="bucket-list" id="bucketList"></div>
+      <blockquote class="kavidhai-banner">
+        என் கோபத்தையும், பிடிவாதத்தையும் கொஞ்சம் கூட சலிக்காம தாங்கிக்கிற<br />
+        உன் பாசத்துக்கு நான் என்னைக்குமே கடன்பட்டிருக்கேன்! 🥺❤️
+      </blockquote>
+    </section>
+
+    <!-- CELEBRATORY FINALE -->
+    <footer class="finale reveal">
+      <h2 class="finale-title">I Choose You. Every Lifetime.</h2>
+      <button id="loveShowerBtn" class="cta-btn">Shower of Love Anuppu ♥</button>
+    </footer>
+
+    <!-- PERSONALIZATION MODAL -->
+    <div class="modal-backdrop" id="customModal" aria-hidden="true">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Website Personalize Panna</h3>
+          <button id="closeModalBtn" class="close-x" aria-label="Close">&times;</button>
+        </div>
+        <form id="customForm">
+          <label>
+            Husband Peru / Nickname
+            <input type="text" id="inputHusband" placeholder="e.g., Arjun" required />
+          </label>
+          <label>
+            Un Peru
+            <input type="text" id="inputWife" placeholder="e.g., Priya" required />
+          </label>
+          <label>
+            Special Date (Marriage Date)
+            <input type="date" id="inputDate" required />
+          </label>
+          <label>
+            Un Love Letter
+            <textarea id="inputLetter" rows="4" placeholder="Un manasula irukkuradha ezhudhu..."></textarea>
+          </label>
+          <button type="submit" class="cta-btn full-width">Save &amp; Update</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- "OPEN WHEN..." NOTE MODAL -->
+    <div class="modal-backdrop" id="openWhenModal" aria-hidden="true">
+      <div class="modal-card note-modal-card">
+        <div class="modal-header">
+          <h3 id="openWhenTitle">Open When...</h3>
+          <button type="button" id="closeOpenWhenBtn" class="close-x" aria-label="Close">&times;</button>
+        </div>
+        <p id="openWhenMessage" class="open-when-message"></p>
+        <button type="button" id="doneOpenWhenBtn" class="cta-btn small-cta">Nenjula Vachikko ♥</button>
+      </div>
+    </div>
+
+    <!-- ADD POLAROID MODAL -->
+    <div class="modal-backdrop" id="polaroidModal" aria-hidden="true">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Pudhu Polaroid Memory Add Panna</h3>
+          <button type="button" id="closePolaroidBtn" class="close-x" aria-label="Close">&times;</button>
+        </div>
+        <form id="polaroidForm">
+          <label>
+            Photo Upload Pannunga (illa URL podunga)
+            <input type="file" id="polaroidFile" accept="image/*" />
+          </label>
+          <label>
+            Image URL (Optional)
+            <input type="url" id="polaroidUrl" placeholder="https://..." />
+          </label>
+          <label>
+            Caption
+            <input type="text" id="polaroidCaption" placeholder="e.g., Maalai walk & ice cream" required />
+          </label>
+          <label>
+            Date / Moment
+            <input type="text" id="polaroidDate" placeholder="e.g., Aug 23, 2026" required />
+          </label>
+          <button type="submit" class="cta-btn full-width">Pin Panna ♥</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ROMANTIC PHOTO LIGHTBOX MODAL -->
+    <div class="modal-backdrop" id="memoryLightbox" aria-hidden="true">
+      <div class="lightbox-card">
+        <button type="button" id="closeLightboxBtn" class="close-x lightbox-close" aria-label="Close">&times;</button>
+        <div class="lightbox-img-wrap">
+          <img id="lightboxImg" src="" alt="" />
+        </div>
+        <div class="lightbox-caption-area">
+          <p id="lightboxCaption" class="lightbox-caption"></p>
+          <span id="lightboxDate" class="lightbox-date"></span>
+          <p id="lightboxNote" class="lightbox-note"></p>
+        </div>
+        <div class="lightbox-nav">
+          <button type="button" id="prevMemoryBtn" class="pill-btn">← Munadi</button>
+          <span id="lightboxCounter" class="lightbox-counter">1 / 7</span>
+          <button type="button" id="nextMemoryBtn" class="pill-btn">Aduthadhu →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
